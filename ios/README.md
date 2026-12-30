@@ -1,24 +1,19 @@
-# iOS companion + ReplayKit broadcast extension (scaffold)
+# iOS companion + ReplayKit broadcast extensions
 
-This source is the native capture layer for JCC AI Commander. It is not yet a signed/installable iOS app.
+The iOS app contains a host app, a Broadcast Upload Extension, and a Broadcast Setup UI Extension.
 
-## Targets to create in Xcode
-1. iOS App target: JCCCommander.
-2. Broadcast Upload Extension target: JCCBroadcastUpload.
-3. Enable App Groups on both targets and use the same identifier.
-4. Replace group.com.example.jcccommander in SampleHandler.swift with the App Group identifier.
-5. In the host app, save apiBaseURL, sessionToken, and sessionID to the shared App Group defaults before invoking RPSystemBroadcastPickerView.
-6. Production must use HTTPS.
-7. Configure signing for both targets with the same Apple Developer Team.
+## Why setup UI is used
+The setup UI asks for the HTTPS gateway URL, session token, and session ID at broadcast start. It passes these values to the upload extension through ReplayKit setupInfo. This removes the App Groups entitlement requirement, which makes personal-certificate signing workflows more practical. No Apple Developer membership or signing method is assumed by the source.
+
+## Build and signing
+- Generate the Xcode project with XcodeGen.
+- Sign the host app and both embedded extensions with the same signing identity.
+- Replace the example bundle identifiers in project.yml and the host app's preferred extension identifier with unique identifiers you control.
+- Do not add App Groups; the current source does not require them.
+- The signing tool must preserve the nested Broadcast Upload and Broadcast Setup UI extensions and sign all embedded bundles consistently.
+- The app is not considered installable until the signed build is installed and the ReplayKit broadcast is tested on a real iPhone.
 
 ## Capture pipeline
-ReplayKit delivers video sample buffers to RPBroadcastSampleHandler. The extension samples at most one frame every 1.5 seconds, converts it to JPEG, and posts it to the gateway. This initial scaffold intentionally does not capture microphone/audio, touch events, or control the game.
+ReplayKit sends video sample buffers to the upload extension. The extension samples at most one frame every 1.5 seconds, converts it to JPEG, and posts it to the gateway. It does not capture microphone/audio or touch events and does not control the game.
 
-## Required before device testing
-- A macOS/Xcode build environment (a GitHub Actions macOS runner can compile unsigned artifacts, but device installation requires valid signing/provisioning).
-- Apple Developer signing for the host app and broadcast extension.
-- A deployed HTTPS backend URL, session token, and OpenAI API key configured as server secrets.
-- Replace the example App Group identifier and bundle identifiers.
-
-## Important
-ReplayKit broadcast extensions have memory/runtime constraints. This scaffold is a transport proof-of-concept, not a production-tested implementation. Never put the OpenAI API key in the iOS app, extension, or public repository.
+Never put the OpenAI API key in the iOS app or extension. The API key belongs only in the backend's server-side environment.
