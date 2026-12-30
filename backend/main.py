@@ -1,5 +1,6 @@
 import base64, json, os, time
-from io import BytesIO\nfrom PIL import Image
+from io import BytesIO
+from PIL import Image
 from collections import defaultdict
 from typing import Any
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
