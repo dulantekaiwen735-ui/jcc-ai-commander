@@ -11,7 +11,7 @@
 <div class="field"><label>等级</label><select id="level"><option>4</option><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option></select></div>
 <div class="field"><label>金币</label><input id="gold" type="number" value="32" min="0"></div><div class="field"><label>生命值</label><input id="hp" type="number" value="68" min="0" max="100"></div>
 <div class="field"><label>连胜 / 连败</label><select id="streak"><option>无</option><option>连胜</option><option>连败</option></select></div><div class="field"><label>战力判断</label><select id="power"><option>偏弱</option><option selected>一般</option><option>较强</option></select></div>
-<div class="field"><label>阵容方向</label><select id="goal"><option>灵活过渡</option><option>物理输出</option><option>法系输出</option><option>低费赌狗</option><option>运营上九</option></select></div><div class="field"><label>本回合是否急需提升</label><select id="urgent"><option value="no">不急</option><option value="yes">急需稳血</option></select></div></div>
+<div class="field"><label>阵容方向</label><select id="goal"><option>灵活过渡</option><option>物理输出</option><option>法系输出</option><option>低费赌狗</option><option>运营上九</option></select></div><div class="field"><label>本回合是否急需提升</label><select id="urgent"><option value="no">不急</option><option value="yes">急需稳血</option></select></div><div class="field"><label>预计本回合掉血</label><select id="loss"><option value="0">0–2</option><option value="4" selected>3–5</option><option value="7">6–8</option><option value="10">9+</option></select></div><div class="field"><label>关键对子 / 待追数量</label><select id="pairs"><option value="0">没有</option><option value="1">1 组</option><option value="2" selected>2 组</option><option value="3">3 组以上</option></select></div></div>
 <div class="actions"><button class="primary" id="advise">生成建议</button><button id="saveState">保存局势</button></div><div class="out" id="matchOut">录入局势后生成建议。</div></div>
 <div class="panel"><h3>游戏截图记录</h3><input type="file" id="image" accept="image/*"><img id="preview" hidden><p class="hint">截图可在这里查看和对照。当前版本没有视觉识别模型，不会假装读出截图里的棋子或装备。</p></div></section>
 <section id="eco" class="page hide"><div class="panel"><h3>经济运营计算器</h3><div class="grid"><div class="field"><label>当前金币</label><input id="eg" type="number" value="42"></div><div class="field"><label>预计下回合收入</label><input id="ei" type="number" value="5"></div><div class="field"><label>希望保留金币</label><select id="floor"><option>10</option><option>20</option><option>30</option><option>40</option><option selected>50</option></select></div><div class="field"><label>是否必须提升战力</label><select id="must"><option value="no">否</option><option value="yes">是</option></select></div></div><button class="primary" id="calcEco" style="margin-top:12px">计算可用预算</button><div class="out" id="ecoOut">等待计算。</div></div></section>
@@ -21,8 +21,40 @@
 <footer class="foot">独立辅助工具 · 非官方产品 · 建议需结合实际对局判断</footer></main>
 <script>
 const $=id=>document.getElementById(id),data={scouts:[]};document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.page').forEach(x=>x.classList.add('hide'));b.classList.add('on');$(b.dataset.page).classList.remove('hide')});const n=id=>Math.max(0,Number($(id).value)||0),v=id=>$(id).value;
-$('advise').onclick=()=>{let g=n('gold'),hp=n('hp'),s=v('streak'),p=v('power'),goal=v('goal'),a=['【'+v('stage')+' 回合建议】'];a.push(hp<=30?'血量危险：优先止血，考虑花钱提升即时战力，不要为利息硬扛。':hp<=50?'血量承压：若持续掉血，提前设定预算稳住质量。':'血量有运营空间：避免没有目标的刷新。');a.push(g<10?'金币低于10：尽量利用自然商店，避免无计划刷新。':g<30?'金币10–29：优先规划下一个利息档，避免零散刷新。':g<50?'金币30–49：不急时存到50；急需稳血时设定刷新预算。':'金币达到50：保留利息基础，再决定升级或刷新。');if(s==='连胜')a.push('连胜：优先考虑能保住连胜的升级或关键二星。');if(s==='连败')a.push('连败：确认是否主动连败，规划收菜回合，不要无计划断连败。');if(p==='偏弱')a.push('战力偏弱：先判断短板是前排、输出还是控制，只花钱补能立即上场的关键质量。');if(goal==='低费赌狗')a.push('低费赌狗：先确认同行与目标卡数量，再决定慢D时点。');if(goal==='运营上九')a.push('运营上九：稳血和经济优先，避免中期无目标追三星。');if(goal==='物理输出'||goal==='法系输出')a.push('装备方向：围绕已有装备和来牌定主C，避免强行合成不适配装备。');a.push('注意：这是基于你填写数据的通用运营规则，不含当前版本胜率数据。');$('matchOut').textContent=a.join('\n')};
-$('saveState').onclick=()=>{let x={};['stage','level','gold','hp','streak','power','goal','urgent'].forEach(k=>x[k]=v(k));localStorage.setItem('jccState',JSON.stringify(x));$('matchOut').textContent+='\n✓ 已保存在当前浏览器。'};
+$('advise').onclick=()=>{
+ const gold=n('gold'),hp=n('hp'),level=n('level'),loss=n('loss'),pairs=n('pairs'),stage=v('stage'),streak=v('streak'),power=v('power'),goal=v('goal'),urgent=v('urgent')==='yes';
+ const round=stage.split('-').map(Number),s=round[0]*10+round[1];
+ const notes=[],actions=[],warnings=[];
+ const danger=hp<=30||loss>=9||(hp<=45&&loss>=6);
+ const pressure=hp<=50||loss>=6||power==='偏弱';
+ const interest=Math.min(5,Math.floor(gold/10));
+ const reserve=urgent?Math.max(10,Math.min(30,Math.floor(gold/10)*10-10)):50;
+ const spend=Math.max(0,gold-reserve);
+ let levelPlan='暂不因等级数字本身强行升级，先比较升级后能否立刻增加有效战力。';
+ if(level<=5&&s>=32) levelPlan='已进入中期：评估升至6级是否能补足前排或关键羁绊。';
+ if(level===6&&s>=35) levelPlan='处于6级阶段：若阵容依赖中费核心，规划升7；若低费赌狗则先确认追牌进度。';
+ if(level===7&&s>=41) levelPlan='进入4阶段：评估升8后是否能上核心高费卡；血量危险时不要只存钱等升级。';
+ if(level>=8) levelPlan='已到8级或以上：优先补齐主C/主坦质量与关键控制，除非阵容明确需要否则谨慎冲9。';
+ if(danger){actions.push('【第一优先：立即稳血】本局容错偏低。把金币花在能马上上场的二星、关键前排或核心羁绊上；不要为50金币利息硬扛。');}
+ else if(pressure){actions.push('【第一优先：小幅提升质量】战力或血量承压，先补当前阵容最明显的短板，再决定是否继续存钱。');}
+ else{actions.push('【第一优先：保护经济】当前仍有运营空间，避免连续无目标刷新；尽量保留利息并规划下一次强势回合。');}
+ if(streak==='连胜') actions.push('连胜路线：优先考虑能立即保住连胜的升级或关键二星；若升级后无法增强场面，不要为了连胜盲目花光金币。');
+ if(streak==='连败') actions.push('连败路线：确认自己是否有意控败。若是，减少无效购买并规划收菜回合；若不是，优先止住连续掉血。');
+ if(pairs>=2) actions.push('候选追牌：你标记了'+pairs+'组对子。只追与你阵容方向一致、能提升场面质量的对子，避免为了追牌破坏经济。');
+ if(goal==='低费赌狗') actions.push('低费赌狗：检查同行数量和目标卡库存。未达到关键追牌条件前不要随意升人口；慢D时保留目标利息档。');
+ else if(goal==='运营上九') actions.push('运营路线：以稳血和经济为先，分阶段提升人口；不要中期同时追多个低费三星。');
+ else actions.push('阵容方向：'+goal+'。围绕现有装备、已成型棋子和可用羁绊调整，不要只因某张高费卡改变整套阵容。');
+ actions.push('等级判断：'+levelPlan);
+ const budget=Math.min(gold,spend);
+ actions.push('预算建议：当前'+gold+'金币，理论上可花约'+budget+'金币并保留'+reserve+'金币（当前利息档约'+interest+'）。这是上限参考，不代表必须花完。');
+ if(urgent) actions.push('你已手动标记急需稳血：本回合可以突破常规存钱计划，但每次刷新后重新判断是否已达到可止血质量。');
+ if(v('power')==='较强'&&hp>50&&loss<=5) actions.push('场面较强且血量尚可：避免过度投入，把资源留给下一次关键人口或阵容转型。');
+ if(v('power')==='偏弱'&&hp>50) warnings.push('战力偏弱但血量暂时健康：先定位是前排、输出还是控制不足，不建议无目的地大搜。');
+ if(data.scouts.length){const last=data.scouts[data.scouts.length-1];actions.push('最近侦察：'+last.enemy+'，威胁为'+last.threat+'，敌方主C在'+last.side+'。下回合可尝试调整站位针对。');}
+ const filled=cells.filter(d=>d.querySelector('input').value.trim());
+ if(filled.length){const front=filled.filter(d=>d.dataset.k==='1').length,back=filled.filter(d=>d.dataset.k==='2').length;actions.push('棋盘记录：已标记'+filled.length+'个单位，前排'+front+'、后排'+back+'。确认主坦在敌方主要威胁方向，主C避免与敌方切后/范围控制重叠。');}
+ $('matchOut').textContent='【本地战术引擎 · '+stage+'】\n'+actions.map((x,i)=>(i+1)+'. '+x).join('\n')+(warnings.length?'\n\n注意：\n'+warnings.join('\n'):'')+'\n\n说明：本建议由设备本地规则计算，不调用云端 AI，也不包含当前赛季实时阵容/胜率数据。';
+};$('saveState').onclick=()=>{let x={};['stage','level','gold','hp','streak','power','goal','urgent','loss','pairs'].forEach(k=>x[k]=v(k));localStorage.setItem('jccState',JSON.stringify(x));$('matchOut').textContent+='\n✓ 已保存在当前浏览器。'};
 $('calcEco').onclick=()=>{let total=n('eg')+n('ei'),floor=n('floor'),budget=Math.max(0,total-floor);$('ecoOut').textContent='预计下回合金币：'+total+'\n目标保留：'+floor+'\n理论可支配预算：'+budget+'\n'+(v('must')==='yes'?'你选择了必须提升战力：可动用预算，但建议先买能直接上场或形成关键二星的棋子。':'若战力允许，尽量保留目标金币档；不要为利息忽视血量。')+'\n说明：此计算未包含升级经验、商店购买和其他临时收入支出。'};
 const cells=[];for(let i=0;i<28;i++){let d=document.createElement('div');d.className='cell';d.dataset.k='0';d.innerHTML='<input placeholder="·" aria-label="英雄简称"><small>'+(i+1)+'</small>';d.onclick=e=>{if(e.target.tagName==='INPUT')return;d.dataset.k=String((Number(d.dataset.k)+1)%3);d.classList.toggle('front',d.dataset.k==='1');d.classList.toggle('back',d.dataset.k==='2')};$('board').append(d);cells.push(d)}
 $('clear').onclick=()=>cells.forEach(d=>{d.dataset.k='0';d.className='cell';d.querySelector('input').value=''});
