@@ -1,4 +1,4 @@
-name: iOS unsigned build
+name: iOS unsigned IPA build
 on:
   workflow_dispatch:
   push:
@@ -15,17 +15,20 @@ jobs:
         run: brew install xcodegen
       - name: Generate Xcode project
         run: xcodegen generate
-      - name: Build iOS app and ReplayKit extension (unsigned)
+      - name: Build iOS app and ReplayKit extensions (unsigned)
         run: |
           xcodebuild -project JCCCommander.xcodeproj -scheme JCCCommander -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           APP_PATH="build/Build/Products/Release-iphoneos/JCCCommander.app"
           test -d "$APP_PATH"
           test -d "$APP_PATH/PlugIns/JCCBroadcastUpload.appex"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" JCCCommander-unsigned.zip
-      - name: Upload unsigned app bundle
+          test -d "$APP_PATH/PlugIns/JCCBroadcastSetupUI.appex"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          ditto -c -k --sequesterRsrc --keepParent Payload JCCCommander-unsigned.ipa
+      - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: JCCCommander-unsigned-ios-app
-          path: JCCCommander-unsigned.zip
+          name: JCCCommander-unsigned-IPA
+          path: JCCCommander-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
