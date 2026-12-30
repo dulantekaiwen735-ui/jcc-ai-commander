@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: jcc-vision-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: JCC_SESSION_TOKEN
+        sync: false
+      - key: OPENAI_VISION_MODEL
+        value: gpt-6.1-terra
+      - key: ALLOWED_ORIGINS
+        value: https://dulantekaiwen735-ui.github.io
+      - key: MIN_FRAME_INTERVAL
+        value: "1.5"
+      - key: MAX_FRAME_BYTES
+        value: "2200000"
