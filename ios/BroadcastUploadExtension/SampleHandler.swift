@@ -1,6 +1,6 @@
 import ReplayKit
 import CoreImage
-import ImageIO
+import ImageIO\nimport Foundation
 import Foundation
 
 final class SampleHandler: RPBroadcastSampleHandler {
