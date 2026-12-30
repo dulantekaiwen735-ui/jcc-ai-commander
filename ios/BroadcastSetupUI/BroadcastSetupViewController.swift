@@ -78,7 +78,9 @@ final class BroadcastSetupViewController: UIViewController {
             "sessionToken": token as NSString,
             "sessionID": session as NSString
         ]
-        extensionContext?.completeRequest(withBroadcast: URL(fileURLWithPath: "/"),
+        let broadcastURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("JCC-\(UUID().uuidString)")
+        extensionContext?.completeRequest(withBroadcast: broadcastURL,
                                           setupInfo: info)
     }
 
