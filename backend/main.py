@@ -78,7 +78,7 @@ async def analyze_frame(session_id: str = Form(...), frame: UploadFile = File(..
         parsed = {"parse_error": True, "raw_text": locals().get("output_text","")[:4000], "confidence": 0, "uncertain_fields":["all"]}
     except Exception as exc:
         raise HTTPException(502, "Vision provider error: " + type(exc).__name__) from exc
-    last_fingerprint[session_id] = fingerprint\n    last_analysis_at[session_id] = now\n    last_fingerprint[session_id] = fingerprint
+    last_fingerprint[session_id] = fingerprint
     last_analysis_at[session_id] = now
     event = {"type":"frame_analysis","session_id":session_id,"created_at":time.time(),"model":MODEL,"analysis":parsed}
     stale = []
