@@ -1,0 +1,35 @@
+name: JCCCommander
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  JCCCommander:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios/JCCCommanderApp.swift
+      - path: ios/ContentView.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.jcccommander
+        INFOPLIST_KEY_CFBundleDisplayName: 铲铲指挥官
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_ENTITLEMENTS: ios/JCCCommander.entitlements
+        SWIFT_VERSION: 5.0
+    dependencies:
+      - target: JCCBroadcastUpload
+  JCCBroadcastUpload:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ios/BroadcastUploadExtension/SampleHandler.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.jcccommander.broadcast
+        INFOPLIST_KEY_CFBundleDisplayName: JCC Broadcast
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).SampleHandler"
+        CODE_SIGN_ENTITLEMENTS: ios/JCCBroadcastUpload.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_VERSION: 5.0
