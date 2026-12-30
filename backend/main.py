@@ -22,8 +22,8 @@ last_fingerprint: dict[str, bytes] = {}
 
 SYSTEM_PROMPT = """你是金铲铲之战国服对局画面解析器。只报告截图中有把握读出的信息，不得猜测看不清的数值或棋子。
 返回单个 JSON 对象，不要 Markdown。字段：
-{"stage":string|null,"level":number|null,"gold":number|null,"hp":number|null,"win_loss_streak":string|null,"shop":[{"name":string,"cost":number|null}],"board_units":[{"name":string,"star":number|null,"row":number|null,"column":number|null}],"bench_units":[{"name":string,"star":number|null}],"items_visible":[string],"augments_visible":[string],"traits_visible":[{"name":string,"count":number|null}],"opponent_clues":[string],"screen_type":string,"confidence":number,"uncertain_fields":[string],"notes":string}
-confidence 为 0 到 1。无法辨认的字段设 null 或空数组，并写入 uncertain_fields。"""
+{"stage":string|null,"level":number|null,"gold":number|null,"hp":number|null,"win_loss_streak":string|null,"shop":[{"name":string,"cost":number|null}],"board_units":[{"name":string,"star":number|null,"row":number|null,"column":number|null}],"bench_units":[{"name":string,"star":number|null}],"items_visible":[string],"augments_visible":[string],"traits_visible":[{"name":string,"count":number|null}],"opponent_clues":[string],"screen_type":string,"confidence":number,"uncertain_fields":[string],"notes":string,"suggested_actions":[string],"urgent_warning":string|null,"next_decision":string}
+confidence 为 0 到 1。无法辨认的字段设 null 或空数组，并写入 uncertain_fields。建议必须基于画面中可见信息；不要猜测棋子身份、商店价格或羁绊档位。信息不足时明确写“需要更多信息”，不要编造购买/刷新指令。suggested_actions 给出最多 3 条谨慎建议。"""
 
 def check_token(token: str | None):
     if not APP_TOKEN:
