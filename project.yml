@@ -19,9 +19,12 @@ targets:
         SWIFT_VERSION: 5.0
     dependencies:
       - target: JCCBroadcastUpload
+        embed: true
   JCCBroadcastUpload:
     type: app-extension
     platform: iOS
+    info:
+      path: ios/BroadcastUploadExtension/Info.plist
     sources:
       - path: ios/BroadcastUploadExtension/SampleHandler.swift
     settings:
