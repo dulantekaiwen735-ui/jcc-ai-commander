@@ -1,5 +1,6 @@
 import SwiftUI
-import ReplayKit\nimport UIKit
+import ReplayKit
+import UIKit
 
 struct ContentView: View {
     @State private var apiBaseURL = ""
@@ -28,7 +29,9 @@ struct ContentView: View {
                         .foregroundStyle(.secondary)
                     BroadcastPicker(extensionBundleID: broadcastExtensionBundleID)
                         .frame(height: 54)
-                    Text("广播会话 ID：" + sessionID).font(.system(size: 11, design: .monospaced)).textSelection(.enabled)\n                    Button("复制会话 ID") { UIPasteboard.general.string = sessionID }\n                    Text(status).font(.footnote)
+                    Text("广播会话 ID：" + sessionID).font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
+                    Button("复制会话 ID") { UIPasteboard.general.string = sessionID }
+                    Text(status).font(.footnote)
                 }
                 Section("隐私与限制") {
                     Text("只上传抽样游戏画面帧，不采集麦克风或触摸操作。当前版本每约 1.5 秒上传一帧。请勿在画面中展示密码、支付信息或其他私人内容。")
