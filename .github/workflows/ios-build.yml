@@ -16,4 +16,16 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build iOS app and ReplayKit extension (unsigned)
-        run: xcodebuild -project JCCCommander.xcodeproj -scheme JCCCommander -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
+        run: |
+          xcodebuild -project JCCCommander.xcodeproj -scheme JCCCommander -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          APP_PATH="build/Build/Products/Release-iphoneos/JCCCommander.app"
+          test -d "$APP_PATH"
+          test -d "$APP_PATH/PlugIns/JCCBroadcastUpload.appex"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" JCCCommander-unsigned.zip
+      - name: Upload unsigned app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: JCCCommander-unsigned-ios-app
+          path: JCCCommander-unsigned.zip
+          if-no-files-found: error
+          retention-days: 7
