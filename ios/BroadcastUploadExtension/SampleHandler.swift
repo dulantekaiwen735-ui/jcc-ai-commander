@@ -1,6 +1,6 @@
 import ReplayKit
 import CoreImage
-import ImageIO\nimport Foundation
+import ImageIO
 import Foundation
 
 final class SampleHandler: RPBroadcastSampleHandler {
@@ -81,10 +81,20 @@ final class SampleHandler: RPBroadcastSampleHandler {
         func append(_ value: String) {
             if let bytes = value.data(using: .utf8) { body.append(bytes) }
         }
-        append("--\(boundary)\r\nContent-Disposition: form-data; name=\"session_id\"\r\n\r\n\(sessionID)\r\n")
-        append("--\(boundary)\r\nContent-Disposition: form-data; name=\"frame\"; filename=\"frame.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n")
+        append("--\(boundary)\r
+Content-Disposition: form-data; name=\"session_id\"\r
+\r
+\(sessionID)\r
+")
+        append("--\(boundary)\r
+Content-Disposition: form-data; name=\"frame\"; filename=\"frame.jpg\"\r
+Content-Type: image/jpeg\r
+\r
+")
         body.append(jpeg)
-        append("\r\n--\(boundary)--\r\n")
+        append("\r
+--\(boundary)--\r
+")
         request.httpBody = body
         URLSession.shared.dataTask(with: request).resume()
     }
