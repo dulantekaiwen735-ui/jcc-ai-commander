@@ -1,4 +1,5 @@
-import base64, json, os, time\nfrom io import BytesIO\nfrom PIL import Image
+import base64, json, os, time
+from io import BytesIO\nfrom PIL import Image
 from collections import defaultdict
 from typing import Any
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
@@ -14,7 +15,9 @@ app = FastAPI(title="JCC Vision Gateway", version="0.1.0")
 origins = [x.strip() for x in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if x.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET","POST"], allow_headers=["*"])
 subscribers: dict[str, set[WebSocket]] = defaultdict(set)
-last_frame_at: dict[str, float] = {}\nlast_analysis_at: dict[str, float] = {}\nlast_fingerprint: dict[str, bytes] = {}
+last_frame_at: dict[str, float] = {}
+last_analysis_at: dict[str, float] = {}
+last_fingerprint: dict[str, bytes] = {}
 
 SYSTEM_PROMPT = """你是金铲铲之战国服对局画面解析器。只报告截图中有把握读出的信息，不得猜测看不清的数值或棋子。
 返回单个 JSON 对象，不要 Markdown。字段：
